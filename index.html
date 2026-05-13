@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PPPD — структурированный скрининг (Bárány 2017)</title>
-<meta name="description" content="Опросник для пациентов с жалобами на постоянное неустойчивое головокружение. Структурирован по диагностическим критериям Bárány Society 2017.">
+<meta name="description" content="Опросник для пациентов с жалобами на постоянное неустойчивое головокружение. Структурирован по диагностическим критериям Bárány Society 2017. Русский и украинский.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
@@ -48,11 +48,48 @@ body {
   max-width: 660px;
   margin: 0 auto;
   padding: 36px 22px 80px;
+  position: relative;
 }
+
+.lang-switch {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: inline-flex;
+  border: 1px solid var(--border-dark);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--bg);
+  z-index: 5;
+}
+
+.lang-switch button {
+  background: var(--bg);
+  border: none;
+  padding: 5px 11px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lang-switch button + button { border-left: 1px solid var(--border); }
+
+.lang-switch button.active {
+  background: var(--accent);
+  color: #f5f1ea;
+}
+
+.lang-switch button:not(.active):hover { background: var(--bg-alt); }
 
 header {
   margin-bottom: 44px;
   padding-bottom: 32px;
+  padding-right: 90px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -446,7 +483,8 @@ footer a:hover { color: var(--accent); }
 
 @media (max-width: 480px) {
   .container { padding: 28px 18px 60px; }
-  header { margin-bottom: 36px; padding-bottom: 26px; }
+  .lang-switch { top: 14px; right: 18px; }
+  header { margin-bottom: 36px; padding-bottom: 26px; padding-right: 86px; }
   .q-title { font-size: 18px; }
   .option { padding: 13px 14px; font-size: 14.5px; }
   .btn { width: 100%; padding: 15px 24px; }
@@ -461,29 +499,34 @@ footer a:hover { color: var(--accent); }
 </head>
 <body>
 <div class="container">
+  <nav class="lang-switch" aria-label="Language">
+    <button type="button" data-lang="ru">РУС</button>
+    <button type="button" data-lang="uk">УКР</button>
+  </nav>
+
   <header>
-    <div class="eyebrow">PPPD · скрининг</div>
-    <h1>Уточнение характера <em>головокружения</em></h1>
+    <div class="eyebrow" data-i18n="eyebrow"></div>
+    <h1 data-i18n-html="h1"></h1>
     <div class="intro">
-      <p>Опросник для людей с жалобами на постоянное ощущение <strong>неустойчивости, шатания, «пьяной» походки</strong> или зрительно-провоцируемого головокружения. Структурирован по диагностическим критериям <strong>Bárány Society (2017)</strong> для синдрома персистирующего постурально-перцептивного головокружения (PPPD).</p>
-      <p>На вопросы без уверенного ответа можно ничего не выбирать. Заполнение — около 5–7 минут. В конце вы получите готовый текст ответов и формальное сопоставление с критериями — это рабочий документ для вашего врача, не диагноз.</p>
+      <p data-i18n-html="intro_p1"></p>
+      <p data-i18n="intro_p2"></p>
     </div>
 
     <div class="patient-fields">
       <div class="field">
-        <label for="patient-name">Имя или инициалы</label>
+        <label for="patient-name" data-i18n="field_name"></label>
         <input type="text" id="patient-name" autocomplete="off" spellcheck="false">
       </div>
       <div class="field">
-        <label for="patient-age">Возраст</label>
+        <label for="patient-age" data-i18n="field_age"></label>
         <input type="number" id="patient-age" min="0" max="120" inputmode="numeric">
       </div>
       <div class="field">
-        <label for="patient-sex">Пол</label>
+        <label for="patient-sex" data-i18n="field_sex"></label>
         <select id="patient-sex">
           <option value="">—</option>
-          <option value="ж">Ж</option>
-          <option value="м">М</option>
+          <option value="F" data-i18n="sex_f"></option>
+          <option value="M" data-i18n="sex_m"></option>
         </select>
       </div>
     </div>
@@ -492,201 +535,453 @@ footer a:hover { color: var(--accent); }
   <main id="form"></main>
 
   <div class="submit-area">
-    <button class="btn" id="generate-btn">Готово — сгенерировать ответы</button>
-    <div class="submit-helper">Можно отправлять без ответов на отдельные вопросы</div>
+    <button class="btn" id="generate-btn" data-i18n="submit_btn"></button>
+    <div class="submit-helper" data-i18n="submit_helper"></div>
   </div>
 
   <section id="result">
-    <h2>Готово, <em>спасибо</em></h2>
-    <p class="result-hint">Нажмите «Скопировать» и пришлите этот текст вашему врачу.</p>
+    <h2 data-i18n-html="result_h2"></h2>
+    <p class="result-hint" data-i18n="result_hint"></p>
     <textarea id="summary-text" readonly></textarea>
     <div class="result-actions">
-      <button class="btn" id="copy-btn">Скопировать</button>
-      <button class="btn btn-secondary" id="email-btn">Открыть в почте</button>
-      <span id="copy-feedback">Скопировано в буфер</span>
+      <button class="btn" id="copy-btn" data-i18n="copy_btn"></button>
+      <button class="btn btn-secondary" id="email-btn" data-i18n="email_btn"></button>
+      <span id="copy-feedback" data-i18n="copy_feedback"></span>
     </div>
   </section>
 
   <footer>
-    Опросник составлен на основе:<br>
+    <div data-i18n="footer_compiled"></div>
     Staab JP et al. <em>Diagnostic criteria for persistent postural-perceptual dizziness.</em> J Vestib Res 2017;27(4):191–208.<br>
     Popkirov S, Staab JP, Stone J. <em>PPPD: a common, characteristic and treatable cause of chronic dizziness.</em> Pract Neurol 2018;18(1):5–13.<br>
     Trinidade A, Goebel JA. <em>PPPD — a systematic review.</em> Otol Neurotol 2018;39(10):1291–1303.
-
-    <div class="disclaimer">
-      Инструмент не предназначен для самодиагностики. Соответствие критериям A–E на основании опросника — повод обсудить диагноз с неврологом/отоневрологом, а не основание для самостоятельного начала лечения. Дифдиагностика (BPPV, вестибулярная мигрень, ортостатическая непереносимость, MdDS, паническое расстройство и др.) требует клинического осмотра.
-    </div>
+    <div class="disclaimer" data-i18n="disclaimer"></div>
   </footer>
 </div>
 
 <script>
+// ── i18n ────────────────────────────────────────────────────────────────
+const I18N = {
+  ru: {
+    htmlLang: 'ru',
+    docTitle: 'PPPD — структурированный скрининг (Bárány 2017)',
+    eyebrow: 'PPPD · скрининг',
+    h1: 'Уточнение характера <em>головокружения</em>',
+    intro_p1: 'Опросник для людей с жалобами на постоянное ощущение <strong>неустойчивости, шатания, «пьяной» походки</strong> или зрительно-провоцируемого головокружения. Структурирован по диагностическим критериям <strong>Bárány Society (2017)</strong> для синдрома персистирующего постурально-перцептивного головокружения (PPPD).',
+    intro_p2: 'На вопросы без уверенного ответа можно ничего не выбирать. Заполнение — около 5–7 минут. В конце вы получите готовый текст ответов и формальное сопоставление с критериями — это рабочий документ для вашего врача, не диагноз.',
+    field_name: 'Имя или инициалы',
+    field_age: 'Возраст',
+    field_sex: 'Пол',
+    sex_f: 'Ж',
+    sex_m: 'М',
+    submit_btn: 'Готово — сгенерировать ответы',
+    submit_helper: 'Можно отправлять без ответов на отдельные вопросы',
+    result_h2: 'Готово, <em>спасибо</em>',
+    result_hint: 'Нажмите «Скопировать» и пришлите этот текст вашему врачу.',
+    copy_btn: 'Скопировать',
+    email_btn: 'Открыть в почте',
+    copy_feedback: 'Скопировано в буфер',
+    footer_compiled: 'Опросник составлен на основе:',
+    disclaimer: 'Инструмент не предназначен для самодиагностики. Соответствие критериям A–E на основании опросника — повод обсудить диагноз с неврологом/отоневрологом, а не основание для самостоятельного начала лечения. Дифдиагностика (BPPV, вестибулярная мигрень, ортостатическая непереносимость, MdDS, паническое расстройство и др.) требует клинического осмотра.',
+    q_num: (i, n) => `Вопрос ${i} из ${n}`,
+
+    // report
+    report_title: 'ОПРОСНИК PPPD (Bárány Society 2017)',
+    report_name: 'Имя',
+    report_age_sex: 'Возраст / пол',
+    report_filled: 'Заполнено',
+    report_answers: 'ОТВЕТЫ',
+    report_mapping: 'ФОРМАЛЬНОЕ СОПОСТАВЛЕНИЕ С КРИТЕРИЯМИ Bárány 2017',
+    report_mapping_note: '(автомат — для уточнения клиницистом, не диагноз)',
+    crit_A: 'A. Хроническое течение (≥3 мес, большинство дней)',
+    crit_A_duration: 'длительность',
+    crit_A_frequency: 'частота',
+    crit_B: 'B. Триггерные факторы (нужно ≥1, типично все 3)',
+    crit_B1: 'B1 постуральные (стоя/сидя)',
+    crit_B2: 'B2 активное/пассивное движение',
+    crit_B3: 'B3 визуальные стимулы',
+    crit_C: 'C. Предшествующее событие',
+    crit_C_char: 'характер начала',
+    crit_D: 'D. Значимое функциональное нарушение',
+    crit_D_degree: 'степень',
+    crit_E: 'E. Симптомы не объясняются лучше другим заболеванием — клиническое суждение врача.',
+    supportive_header: 'Дополнительно (поддерживают PPPD-паттерн):',
+    supp_engagement: 'облегчение при активности / вовлечённости',
+    supp_diurnal: 'динамика в течение дня',
+    supp_evening: '(вечернее усиление — типично для PPPD)',
+    supp_yes: 'да',
+    supp_no: 'нет / не указано',
+    diff_header: 'Дифдиагностические флаги по анамнезу:',
+    diff_none: 'ничего из дифференциального списка пациент не отметил',
+    diff_caveat: '⚐ наличие флага НЕ исключает PPPD (часто коморбидно),\n     но требует отдельного уточнения у клинициста.',
+    diff_bppv: '⚠ BPPV — короткие позиционные приступы вращения',
+    diff_vm: '⚠ Вестибулярная мигрень — приступы с цефалгией / фото-фоно-фобией',
+    diff_panic: '⚠ Паническое расстройство — дискретные приступы страха с автономикой',
+    diff_oi: '⚠ Ортостатическая непереносимость — пресинкопе на вставании',
+    diff_mdds: '⚠ MdDS — связь начала с длительной поездкой',
+    verdict_header: 'Итоговое сопоставление (по A+B+D, без C/E):',
+    verdict_met: 'Критерии A, B, D формально удовлетворены.\n   Необходимо клиническое подтверждение C и E.',
+    verdict_partial: 'Критерии частично удовлетворены — паттерн совместим с PPPD,\n   требует уточнения у врача.',
+    verdict_not_met: 'Формально полное соответствие критериям не достигнуто.\n   Возможны другие причины головокружения — см. дифдиагностические флаги.',
+    source: 'Источник: Staab JP et al. J Vestib Res 2017;27(4):191–208.',
+    no_replace: 'Опросник не заменяет клинический осмотр.',
+    no_answer: '(без ответа)',
+    subject_prefix: 'Анкета PPPD',
+    status: {
+      met: 'удовлетворён',
+      partial: 'частично',
+      not_met: 'не удовлетворён',
+      identified: 'выявлено',
+      no_clear_precipitant: 'без явного триггера',
+      unknown: 'нет данных'
+    },
+    onset: [
+      'острый вестибулярный приступ',
+      'вестибулярная мигрень',
+      'длительная поездка (возможный MdDS-триггер)',
+      'эмоциональный стресс',
+      'паническая атака / тревога',
+      'соматическое заболевание, операция или травма',
+      'постепенное начало без явного триггера'
+    ],
+    dateLocale: 'ru-RU'
+  },
+
+  uk: {
+    htmlLang: 'uk',
+    docTitle: 'PPPD — структурований скринінг (Bárány 2017)',
+    eyebrow: 'PPPD · скринінг',
+    h1: 'Уточнення характеру <em>запаморочення</em>',
+    intro_p1: 'Опитувальник для осіб зі скаргами на тривале відчуття <strong>нестійкості, похитування, «спʼянілої» ходи</strong> або зорово-провокованого запаморочення. Укладений за діагностичними критеріями <strong>Bárány Society (2017)</strong> щодо синдрому персистуючого постурально-перцептивного запаморочення (PPPD).',
+    intro_p2: 'Питання, на які немає певної відповіді, можна залишити без позначки. Заповнення триває приблизно 5–7 хвилин. Наприкінці ви отримаєте готовий текст відповідей та формальне зіставлення з критеріями — це робочий документ для вашого лікаря, а не діагноз.',
+    field_name: 'Імʼя або ініціали',
+    field_age: 'Вік',
+    field_sex: 'Стать',
+    sex_f: 'Ж',
+    sex_m: 'Ч',
+    submit_btn: 'Готово — сформувати відповіді',
+    submit_helper: 'Можна надсилати, навіть якщо на окремі питання немає відповіді',
+    result_h2: 'Готово, <em>дякую</em>',
+    result_hint: 'Натисніть «Скопіювати» і надішліть цей текст своєму лікарю.',
+    copy_btn: 'Скопіювати',
+    email_btn: 'Відкрити в пошті',
+    copy_feedback: 'Скопійовано до буфера',
+    footer_compiled: 'Опитувальник укладено на підставі:',
+    disclaimer: 'Інструмент не призначений для самодіагностики. Відповідність критеріям A–E за цим опитувальником — підстава обговорити діагноз з неврологом/отоневрологом, а не привід самостійно розпочинати лікування. Диф-діагностика (BPPV, вестибулярна мігрень, ортостатична нестерпність, MdDS, панічний розлад тощо) потребує клінічного огляду.',
+    q_num: (i, n) => `Питання ${i} з ${n}`,
+
+    // report
+    report_title: 'ОПИТУВАЛЬНИК PPPD (Bárány Society 2017)',
+    report_name: 'Імʼя',
+    report_age_sex: 'Вік / стать',
+    report_filled: 'Заповнено',
+    report_answers: 'ВІДПОВІДІ',
+    report_mapping: 'ФОРМАЛЬНЕ ЗІСТАВЛЕННЯ З КРИТЕРІЯМИ Bárány 2017',
+    report_mapping_note: '(автоматично — для уточнення клініцистом, не діагноз)',
+    crit_A: 'A. Хронічний перебіг (≥3 міс, більшість днів)',
+    crit_A_duration: 'тривалість',
+    crit_A_frequency: 'частота',
+    crit_B: 'B. Тригерні чинники (потрібно ≥1, типово всі 3)',
+    crit_B1: 'B1 постуральні (стоячи/сидячи)',
+    crit_B2: 'B2 активний/пасивний рух',
+    crit_B3: 'B3 зорові стимули',
+    crit_C: 'C. Передуюча подія',
+    crit_C_char: 'характер початку',
+    crit_D: 'D. Суттєве функціональне порушення',
+    crit_D_degree: 'ступінь',
+    crit_E: 'E. Симптоми не пояснюються краще іншим захворюванням — клінічне судження лікаря.',
+    supportive_header: 'Додатково (підтверджують патерн PPPD):',
+    supp_engagement: 'полегшення при діяльності / залученості',
+    supp_diurnal: 'динаміка впродовж доби',
+    supp_evening: '(посилення надвечір — типове для PPPD)',
+    supp_yes: 'так',
+    supp_no: 'ні / не зазначено',
+    diff_header: 'Диф-діагностичні прапорці за анамнезом:',
+    diff_none: 'нічого з диф-переліку пацієнт не позначив',
+    diff_caveat: '⚐ наявність прапорця НЕ виключає PPPD (часто коморбідно),\n     але потребує окремого уточнення в клініциста.',
+    diff_bppv: '⚠ BPPV — короткі позиційні напади обертання',
+    diff_vm: '⚠ Вестибулярна мігрень — напади з цефалгією / фото- й фонофобією',
+    diff_panic: '⚠ Панічний розлад — дискретні напади страху з вегетативикою',
+    diff_oi: '⚠ Ортостатична нестерпність — пресинкопе при вставанні',
+    diff_mdds: '⚠ MdDS — звʼязок початку з тривалою подорожжю',
+    verdict_header: 'Підсумкове зіставлення (за A+B+D, без C/E):',
+    verdict_met: 'Критерії A, B, D формально задоволені.\n   Потрібне клінічне підтвердження C та E.',
+    verdict_partial: 'Критерії задоволені частково — патерн сумісний з PPPD,\n   потребує уточнення в лікаря.',
+    verdict_not_met: 'Формальна цілковита відповідність критеріям не досягнута.\n   Можливі інші причини запаморочення — див. диф-прапорці.',
+    source: 'Джерело: Staab JP et al. J Vestib Res 2017;27(4):191–208.',
+    no_replace: 'Опитувальник не заміняє клінічного огляду.',
+    no_answer: '(без відповіді)',
+    subject_prefix: 'Анкета PPPD',
+    status: {
+      met: 'задоволений',
+      partial: 'частково',
+      not_met: 'не задоволений',
+      identified: 'виявлено',
+      no_clear_precipitant: 'без виразного тригера',
+      unknown: 'немає даних'
+    },
+    onset: [
+      'гострий вестибулярний напад',
+      'вестибулярна мігрень',
+      'тривала подорож (можливий тригер MdDS)',
+      'емоційний стрес',
+      'панічний напад / тривога',
+      'соматичне захворювання, операція чи травма',
+      'поступовий початок без виразного тригера'
+    ],
+    dateLocale: 'uk-UA'
+  }
+};
+
 const QUESTIONS = [
   {
     id: 'duration',
-    title: 'Сколько времени уже беспокоит ощущение неустойчивости, шатания или зрительной нагрузки в голове?',
+    title: {
+      ru: 'Сколько времени уже беспокоит ощущение неустойчивости, шатания или зрительной нагрузки в голове?',
+      uk: 'Скільки часу вже непокоїть відчуття нестійкості, похитування або зорового напруження в голові?'
+    },
     type: 'radio',
     options: [
-      'Менее 1 месяца',
-      'От 1 до 3 месяцев',
-      'От 3 до 6 месяцев',
-      'От 6 месяцев до года',
-      'Более года'
+      { ru: 'Менее 1 месяца', uk: 'Менше 1 місяця' },
+      { ru: 'От 1 до 3 месяцев', uk: 'Від 1 до 3 місяців' },
+      { ru: 'От 3 до 6 месяцев', uk: 'Від 3 до 6 місяців' },
+      { ru: 'От 6 месяцев до года', uk: 'Від 6 місяців до року' },
+      { ru: 'Более года', uk: 'Понад рік' }
     ]
   },
   {
     id: 'frequency',
-    title: 'Как часто в среднем бывают эти ощущения за последние 3 месяца?',
+    title: {
+      ru: 'Как часто в среднем бывают эти ощущения за последние 3 месяца?',
+      uk: 'Як часто в середньому бувають ці відчуття впродовж останніх 3 місяців?'
+    },
     type: 'radio',
     options: [
-      'Почти каждый день',
-      'Большинство дней (более половины)',
-      'Несколько дней в неделю',
-      'Несколько дней в месяц',
-      'Редко, эпизодически'
+      { ru: 'Почти каждый день', uk: 'Майже щодня' },
+      { ru: 'Большинство дней (более половины)', uk: 'Більшість днів (понад половину)' },
+      { ru: 'Несколько дней в неделю', uk: 'Кілька днів на тиждень' },
+      { ru: 'Несколько дней в месяц', uk: 'Кілька днів на місяць' },
+      { ru: 'Редко, эпизодически', uk: 'Зрідка, епізодично' }
     ]
   },
   {
     id: 'character',
-    title: 'Как точнее всего описать само ощущение?',
-    hint: 'Можно отметить несколько вариантов',
+    title: {
+      ru: 'Как точнее всего описать само ощущение?',
+      uk: 'Як найточніше описати саме це відчуття?'
+    },
+    hint: {
+      ru: 'Можно отметить несколько вариантов',
+      uk: 'Можна позначити кілька варіантів'
+    },
     type: 'checkbox',
     options: [
-      'Шатает, иду «как пьяный/пьяная», походка неустойчивая',
-      'Будто пол не твёрдый, под ногами всё качается',
-      'Голова кружится, предметы вокруг вращаются',
-      'Туман в голове, тяжесть, «не моя голова»',
-      'Чувство падения, проваливания или раскачивания',
-      'Сложно описать словами'
+      { ru: 'Шатает, иду «как пьяный/пьяная», походка неустойчивая', uk: 'Похитує, ходжу «мов спʼянілий/спʼяніла», хода нестійка' },
+      { ru: 'Будто пол не твёрдый, под ногами всё качается', uk: 'Наче підлога не тверда, під ногами все хитається' },
+      { ru: 'Голова кружится, предметы вокруг вращаются', uk: 'Голова обертається, предмети довкола кружляють' },
+      { ru: 'Туман в голове, тяжесть, «не моя голова»', uk: 'Туман у голові, тяжкість, «не моя голова»' },
+      { ru: 'Чувство падения, проваливания или раскачивания', uk: 'Відчуття падіння, провалювання або розгойдування' },
+      { ru: 'Сложно описать словами', uk: 'Важко описати словами' }
     ]
   },
   {
     id: 'postural',
-    title: 'Когда поза или положение тела ухудшают симптомы?',
-    hint: 'Можно несколько',
+    title: {
+      ru: 'Когда поза или положение тела ухудшают симптомы?',
+      uk: 'Коли поза чи положення тіла погіршують симптоми?'
+    },
+    hint: { ru: 'Можно несколько', uk: 'Можна кілька' },
     type: 'checkbox',
     options: [
-      'Когда долго стою (в очереди, при готовке)',
-      'Когда долго сижу прямо',
-      'Хуже именно стоя, чем сидя',
-      'Хуже именно сидя, чем лёжа',
-      'В положении лёжа симптомы заметно слабее или исчезают',
-      'Поза не влияет'
+      { ru: 'Когда долго стою (в очереди, при готовке)', uk: 'Коли довго стою (у черзі, біля плити)' },
+      { ru: 'Когда долго сижу прямо', uk: 'Коли довго сиджу рівно' },
+      { ru: 'Хуже именно стоя, чем сидя', uk: 'Гірше саме стоячи, ніж сидячи' },
+      { ru: 'Хуже именно сидя, чем лёжа', uk: 'Гірше саме сидячи, ніж лежачи' },
+      { ru: 'В положении лёжа симптомы заметно слабее или исчезают', uk: 'У положенні лежачи симптоми помітно слабшають або зникають' },
+      { ru: 'Поза не влияет', uk: 'Поза не впливає' }
     ]
   },
   {
     id: 'motion',
-    title: 'Когда движение тела или окружающих объектов ухудшает симптомы?',
-    hint: 'Можно несколько',
+    title: {
+      ru: 'Когда движение тела или окружающих объектов ухудшает симптомы?',
+      uk: 'Коли рух тіла чи довколишніх обʼєктів погіршує симптоми?'
+    },
+    hint: { ru: 'Можно несколько', uk: 'Можна кілька' },
     type: 'checkbox',
     options: [
-      'При ходьбе',
-      'При резких поворотах головы',
-      'При наклонах',
-      'Когда еду пассажиром в машине / автобусе',
-      'На эскалаторе, в лифте',
-      'Движение не влияет'
+      { ru: 'При ходьбе', uk: 'Під час ходьби' },
+      { ru: 'При резких поворотах головы', uk: 'При різких поворотах голови' },
+      { ru: 'При наклонах', uk: 'При нахилах' },
+      { ru: 'Когда еду пассажиром в машине / автобусе', uk: 'Коли їду пасажиром в авто чи автобусі' },
+      { ru: 'На эскалаторе, в лифте', uk: 'На ескалаторі, у ліфті' },
+      { ru: 'Движение не влияет', uk: 'Рух не впливає' }
     ]
   },
   {
     id: 'visual',
-    title: 'В каких визуально нагруженных ситуациях становится хуже?',
-    hint: 'Ключевой пункт. Отмечайте всё, что замечали хотя бы изредка',
+    title: {
+      ru: 'В каких визуально нагруженных ситуациях становится хуже?',
+      uk: 'У яких зорово навантажених ситуаціях стає гірше?'
+    },
+    hint: {
+      ru: 'Ключевой пункт. Отмечайте всё, что замечали хотя бы изредка',
+      uk: 'Ключовий пункт. Позначайте все, що помічали бодай зрідка'
+    },
     type: 'checkbox',
     options: [
-      'В супермаркете, торговом центре, среди стеллажей',
-      'При длительном скроллинге телефона, ленты соцсетей',
-      'В толпе, на вокзале, в аэропорту',
-      'В длинных коридорах, при повторяющихся узорах (плитка, обои)',
-      'В кинотеатре, при большом экране',
-      'Когда мимо быстро проносятся машины или движущиеся объекты',
-      'Визуальная нагрузка не влияет'
+      { ru: 'В супермаркете, торговом центре, среди стеллажей', uk: 'У супермаркеті, торговому центрі, серед стелажів' },
+      { ru: 'При длительном скроллинге телефона, ленты соцсетей', uk: 'Під час тривалого гортання телефона, стрічки соцмереж' },
+      { ru: 'В толпе, на вокзале, в аэропорту', uk: 'У натовпі, на вокзалі, в аеропорту' },
+      { ru: 'В длинных коридорах, при повторяющихся узорах (плитка, обои)', uk: 'У довгих коридорах, серед повторюваних візерунків (плитка, шпалери)' },
+      { ru: 'В кинотеатре, при большом экране', uk: 'У кінотеатрі, перед великим екраном' },
+      { ru: 'Когда мимо быстро проносятся машины или движущиеся объекты', uk: 'Коли повз стрімко проносяться авто чи рухомі обʼєкти' },
+      { ru: 'Визуальная нагрузка не влияет', uk: 'Зорове навантаження не впливає' }
     ]
   },
   {
     id: 'better',
-    title: 'В каких ситуациях становится легче или симптомы пропадают?',
-    hint: 'Можно несколько',
+    title: {
+      ru: 'В каких ситуациях становится легче или симптомы пропадают?',
+      uk: 'У яких ситуаціях стає легше або симптоми зникають?'
+    },
+    hint: { ru: 'Можно несколько', uk: 'Можна кілька' },
     type: 'checkbox',
     options: [
-      'За рулём, когда сам(а) веду машину',
-      'При активной работе, когда сосредоточен(а) на задаче',
-      'Во время живого разговора с человеком',
-      'При физической нагрузке, спорте, прогулке',
-      'При игре с детьми, эмоциональной вовлечённости',
-      'Состояние не зависит от того, чем занят(а)'
+      { ru: 'За рулём, когда сам(а) веду машину', uk: 'За кермом, коли сам(-а) керую автом' },
+      { ru: 'При активной работе, когда сосредоточен(а) на задаче', uk: 'Під час активної праці, зосередившись на завданні' },
+      { ru: 'Во время живого разговора с человеком', uk: 'Під час живої розмови з людиною' },
+      { ru: 'При физической нагрузке, спорте, прогулке', uk: 'Під час фізичного навантаження, спорту, прогулянки' },
+      { ru: 'При игре с детьми, эмоциональной вовлечённости', uk: 'Під час гри з дітьми, емоційної залученості' },
+      { ru: 'Состояние не зависит от того, чем занят(а)', uk: 'Стан не залежить від того, чим зайнятий(-а)' }
     ]
   },
   {
     id: 'diurnal',
-    title: 'Как симптомы меняются в течение дня?',
+    title: {
+      ru: 'Как симптомы меняются в течение дня?',
+      uk: 'Як симптоми змінюються впродовж доби?'
+    },
     type: 'radio',
     options: [
-      'Хуже всего утром, к вечеру легче',
-      'Утром легко, к вечеру усиливается',
-      'Симптомы относительно стабильны весь день',
-      'Зависит больше от занятия, чем от времени суток'
+      { ru: 'Хуже всего утром, к вечеру легче', uk: 'Найгірше зранку, надвечір легше' },
+      { ru: 'Утром легко, к вечеру усиливается', uk: 'Зранку легко, надвечір посилюється' },
+      { ru: 'Симптомы относительно стабильны весь день', uk: 'Симптоми відносно стабільні впродовж дня' },
+      { ru: 'Зависит больше от занятия, чем от времени суток', uk: 'Залежить радше від заняття, ніж від часу доби' }
     ]
   },
   {
     id: 'onset',
-    title: 'Как всё началось?',
-    hint: 'Один наиболее подходящий вариант',
+    title: {
+      ru: 'Как всё началось?',
+      uk: 'Як усе почалося?'
+    },
+    hint: {
+      ru: 'Один наиболее подходящий вариант',
+      uk: 'Один найвідповідніший варіант'
+    },
     type: 'radio',
     options: [
-      'Внезапно — с острым приступом вращения, тошноты или падения',
-      'На фоне приступов головной боли (мигрени) со светобоязнью / тошнотой',
-      'После длительной поездки (круиз, авиаперелёт, длинная дорога)',
-      'После сильного эмоционального стресса или утраты',
-      'После панической атаки или продолжительной тревоги',
-      'После заболевания, операции, травмы или падения',
-      'Постепенно, без явного события — «накатило само»'
+      { ru: 'Внезапно — с острым приступом вращения, тошноты или падения', uk: 'Раптово — з гострим нападом обертання, нудоти чи падіння' },
+      { ru: 'На фоне приступов головной боли (мигрени) со светобоязнью / тошнотой', uk: 'На тлі нападів головного болю (мігрені) зі світлобоязню чи нудотою' },
+      { ru: 'После длительной поездки (круиз, авиаперелёт, длинная дорога)', uk: 'Після тривалої подорожі (круїз, авіапереліт, довга дорога)' },
+      { ru: 'После сильного эмоционального стресса или утраты', uk: 'Після сильного емоційного стресу чи втрати' },
+      { ru: 'После панической атаки или продолжительной тревоги', uk: 'Після панічного нападу чи тривалої тривоги' },
+      { ru: 'После заболевания, операции, травмы или падения', uk: 'Після захворювання, операції, травми чи падіння' },
+      { ru: 'Постепенно, без явного события — «накатило само»', uk: 'Поступово, без виразної події — «насунуло само»' }
     ]
   },
   {
     id: 'differential',
-    title: 'Бывают ли у вас отдельные эпизоды такого характера?',
-    hint: 'Это вопрос на исключение других причин. Можно несколько',
+    title: {
+      ru: 'Бывают ли у вас отдельные эпизоды такого характера?',
+      uk: 'Чи бувають у вас окремі епізоди такого характеру?'
+    },
+    hint: {
+      ru: 'Это вопрос на исключение других причин. Можно несколько',
+      uk: 'Це питання щодо виключення інших причин. Можна кілька'
+    },
     type: 'checkbox',
     options: [
-      'Короткие приступы (секунды – меньше минуты) сильного вращения при переворачивании в кровати или вставании из лежачего положения',
-      'Приступы вращения от минут до нескольких часов, сопровождающиеся головной болью, светобоязнью или зрительными аурами',
-      'Эпизоды внезапного страха с сердцебиением, нехваткой воздуха, ощущением «всё не реально» — длительностью 5–30 минут',
-      'Дурнота / потемнение в глазах / ощущение надвигающегося обморока именно в момент быстрого вставания',
-      'Симптомы появились или резко усилились после долгой поездки на корабле, самолёте или машине, и сохраняются после неё',
-      'Ничего из перечисленного'
+      { ru: 'Короткие приступы (секунды – меньше минуты) сильного вращения при переворачивании в кровати или вставании из лежачего положения', uk: 'Короткі напади (секунди – менш як хвилина) сильного обертання при перевертанні в ліжку або вставанні з лежачого положення' },
+      { ru: 'Приступы вращения от минут до нескольких часов, сопровождающиеся головной болью, светобоязнью или зрительными аурами', uk: 'Напади обертання від хвилин до кількох годин, що супроводжуються головним болем, світлобоязню чи зоровими аурами' },
+      { ru: 'Эпизоды внезапного страха с сердцебиением, нехваткой воздуха, ощущением «всё не реально» — длительностью 5–30 минут', uk: 'Епізоди раптового страху з прискореним серцебиттям, браком повітря, відчуттям «усе несправжнє» — тривалістю 5–30 хвилин' },
+      { ru: 'Дурнота / потемнение в глазах / ощущение надвигающегося обморока именно в момент быстрого вставания', uk: 'Млість / потемніння в очах / відчуття близького зомління саме в мить швидкого вставання' },
+      { ru: 'Симптомы появились или резко усилились после долгой поездки на корабле, самолёте или машине, и сохраняются после неё', uk: 'Симптоми зʼявилися чи різко посилилися після тривалої подорожі кораблем, літаком чи автом і зберігаються після неї' },
+      { ru: 'Ничего из перечисленного', uk: 'Нічого з переліченого' }
     ]
   },
   {
     id: 'impact',
-    title: 'Насколько ощущение влияет на повседневную жизнь?',
+    title: {
+      ru: 'Насколько ощущение влияет на повседневную жизнь?',
+      uk: 'Наскільки відчуття впливає на повсякденне життя?'
+    },
     type: 'radio',
     options: [
-      'Сильно ограничивает, приходится менять привычки и избегать ситуаций',
-      'Заметно ощущаю, но в целом справляюсь',
-      'Слабо мешает, фоном',
-      'Не мешает совсем'
+      { ru: 'Сильно ограничивает, приходится менять привычки и избегать ситуаций', uk: 'Суттєво обмежує, доводиться змінювати звички та уникати ситуацій' },
+      { ru: 'Заметно ощущаю, но в целом справляюсь', uk: 'Помітно відчуваю, але загалом даю собі раду' },
+      { ru: 'Слабо мешает, фоном', uk: 'Заважає слабко, ніби тлом' },
+      { ru: 'Не мешает совсем', uk: 'Не заважає зовсім' }
     ]
   },
   {
     id: 'avoidance',
-    title: 'Изменилось ли поведение из-за этого ощущения?',
-    hint: 'Можно несколько',
+    title: {
+      ru: 'Изменилось ли поведение из-за этого ощущения?',
+      uk: 'Чи змінилася поведінка через це відчуття?'
+    },
+    hint: { ru: 'Можно несколько', uk: 'Можна кілька' },
     type: 'checkbox',
     options: [
-      'Держусь за стены или мебель при ходьбе по дому',
-      'Стараюсь не оставаться один(а) далеко от дома',
-      'Избегаю торговых центров, толпы, длинных переходов',
-      'Чаще сижу, а не стою в общественных местах',
-      'Стал(а) водить машину аккуратнее или реже',
-      'Ничего такого не появилось'
+      { ru: 'Держусь за стены или мебель при ходьбе по дому', uk: 'Тримаюся за стіни чи меблі під час ходьби вдома' },
+      { ru: 'Стараюсь не оставаться один(а) далеко от дома', uk: 'Намагаюся не залишатися сам(-а) далеко від домівки' },
+      { ru: 'Избегаю торговых центров, толпы, длинных переходов', uk: 'Уникаю торгових центрів, натовпу, довгих переходів' },
+      { ru: 'Чаще сижу, а не стою в общественных местах', uk: 'Частіше сиджу, а не стою в громадських місцях' },
+      { ru: 'Стал(а) водить машину аккуратнее или реже', uk: 'Став/стала керувати автом обережніше або рідше' },
+      { ru: 'Ничего такого не появилось', uk: 'Нічого такого не зʼявилося' }
     ]
   }
 ];
 
+// ── State ───────────────────────────────────────────────────────────────
+let LANG = localStorage.getItem('pppd-lang')
+  || (navigator.language && navigator.language.toLowerCase().startsWith('uk') ? 'uk' : 'ru');
+if (!I18N[LANG]) LANG = 'ru';
+
 const answers = {};
 
+function tr(field) {
+  if (!field) return '';
+  return field[LANG] || field.ru || '';
+}
+
+// ── Static UI bind ──────────────────────────────────────────────────────
+function applyStaticI18n() {
+  const t = I18N[LANG];
+  document.documentElement.lang = t.htmlLang;
+  document.title = t.docTitle;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.dataset.i18nHtml;
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+
+  document.querySelectorAll('.lang-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === LANG);
+  });
+}
+
+// ── Form render ─────────────────────────────────────────────────────────
 function render() {
+  const t = I18N[LANG];
   const form = document.getElementById('form');
+  form.innerHTML = '';
+
   QUESTIONS.forEach((q, i) => {
     const section = document.createElement('section');
     section.className = 'question';
@@ -695,27 +990,58 @@ function render() {
     const inputType = q.type === 'checkbox' ? 'checkbox' : 'radio';
     const markClass = q.type === 'checkbox' ? 'checkbox-mark' : 'radio-mark';
 
-    section.innerHTML = `
-      <div class="q-num">Вопрос ${i + 1} из ${QUESTIONS.length}</div>
-      <div class="q-title">${q.title}</div>
-      ${q.hint ? `<div class="q-hint">${q.hint}</div>` : ''}
-      <div class="options"></div>
-    `;
+    const qNumDiv = document.createElement('div');
+    qNumDiv.className = 'q-num';
+    qNumDiv.textContent = t.q_num(i + 1, QUESTIONS.length);
 
-    const optsEl = section.querySelector('.options');
+    const qTitleDiv = document.createElement('div');
+    qTitleDiv.className = 'q-title';
+    qTitleDiv.textContent = tr(q.title);
+
+    section.appendChild(qNumDiv);
+    section.appendChild(qTitleDiv);
+
+    if (q.hint) {
+      const qHintDiv = document.createElement('div');
+      qHintDiv.className = 'q-hint';
+      qHintDiv.textContent = tr(q.hint);
+      section.appendChild(qHintDiv);
+    }
+
+    const optsEl = document.createElement('div');
+    optsEl.className = 'options';
+
     q.options.forEach((opt, j) => {
       const label = document.createElement('label');
       label.className = 'option';
-      label.innerHTML = `
-        <input type="${inputType}" name="${q.id}" value="${j}">
-        <span class="${markClass}"></span>
-        <span class="option-text">${opt}</span>
-      `;
-      const input = label.querySelector('input');
+
+      const isPicked = q.type === 'checkbox'
+        ? (answers[q.id] || []).includes(j)
+        : answers[q.id] === j;
+      if (isPicked) label.classList.add('selected');
+
+      const input = document.createElement('input');
+      input.type = inputType;
+      input.name = q.id;
+      input.value = String(j);
+      if (isPicked) input.checked = true;
+
+      const mark = document.createElement('span');
+      mark.className = markClass;
+
+      const txt = document.createElement('span');
+      txt.className = 'option-text';
+      txt.textContent = tr(opt);
+
+      label.appendChild(input);
+      label.appendChild(mark);
+      label.appendChild(txt);
+
       input.addEventListener('change', () => handleChange(q, input, label));
       optsEl.appendChild(label);
     });
 
+    section.appendChild(optsEl);
     form.appendChild(section);
   });
 }
@@ -737,42 +1063,30 @@ function handleChange(q, input, label) {
 // ── Mapping logic: questionnaire answers → Bárány A–E + differentials ──
 // Indices reference the options[] arrays above. Keep in sync if questions change.
 
-const POSTURAL_NEUTRAL_IDX = 5;   // "Поза не влияет"
-const MOTION_NEUTRAL_IDX = 5;     // "Движение не влияет"
-const VISUAL_NEUTRAL_IDX = 6;     // "Визуальная нагрузка не влияет"
-const BETTER_NEUTRAL_IDX = 5;     // "Состояние не зависит от занятия"
-const DIFFERENTIAL_NONE_IDX = 5;  // "Ничего из перечисленного"
-
-const ONSET_LABELS = [
-  'острый вестибулярный приступ',
-  'вестибулярная мигрень',
-  'длительная поездка (возможный MdDS-триггер)',
-  'эмоциональный стресс',
-  'паническая атака / тревога',
-  'соматическое заболевание, операция или травма',
-  'постепенное начало без явного триггера'
-];
+const POSTURAL_NEUTRAL_IDX = 5;
+const MOTION_NEUTRAL_IDX = 5;
+const VISUAL_NEUTRAL_IDX = 6;
+const BETTER_NEUTRAL_IDX = 5;
+const DIFFERENTIAL_NONE_IDX = 5;
 
 function assess() {
   const a = answers;
   const out = {};
 
-  // ── Criterion A: chronic course (≥3 months, most days) ──
   const durIdx = a.duration;
   const freqIdx = a.frequency;
-  const durMet = durIdx !== undefined && durIdx >= 2;       // ≥ 3 months
-  const durPartial = durIdx === 1;                          // 1–3 months
-  const freqMet = freqIdx !== undefined && freqIdx <= 1;    // most days
-  const freqPartial = freqIdx === 2;                        // several days/week
+  const durMet = durIdx !== undefined && durIdx >= 2;
+  const durPartial = durIdx === 1;
+  const freqMet = freqIdx !== undefined && freqIdx <= 1;
+  const freqPartial = freqIdx === 2;
   out.A = {
-    duration: durIdx !== undefined ? QUESTIONS[0].options[durIdx] : '—',
-    frequency: freqIdx !== undefined ? QUESTIONS[1].options[freqIdx] : '—',
+    duration: durIdx !== undefined ? tr(QUESTIONS[0].options[durIdx]) : '—',
+    frequency: freqIdx !== undefined ? tr(QUESTIONS[1].options[freqIdx]) : '—',
     status: (durMet && freqMet) ? 'met'
           : (durMet || durPartial) && (freqMet || freqPartial) ? 'partial'
           : 'not_met'
   };
 
-  // ── Criterion B: three groups of exacerbators ──
   const posturalArr = a.postural || [];
   const motionArr = a.motion || [];
   const visualArr = a.visual || [];
@@ -790,36 +1104,32 @@ function assess() {
           : 'not_met'
   };
 
-  // ── Criterion C: precipitating event ──
   const onsetIdx = a.onset;
   out.C = {
-    label: onsetIdx !== undefined ? ONSET_LABELS[onsetIdx] : '—',
+    label: onsetIdx !== undefined ? I18N[LANG].onset[onsetIdx] : '—',
     status: onsetIdx === undefined ? 'unknown'
           : onsetIdx <= 5 ? 'identified'
           : 'no_clear_precipitant'
   };
 
-  // ── Criterion D: functional impact ──
   const impactIdx = a.impact;
   out.D = {
-    label: impactIdx !== undefined ? QUESTIONS[10].options[impactIdx] : '—',
+    label: impactIdx !== undefined ? tr(QUESTIONS[10].options[impactIdx]) : '—',
     status: impactIdx === undefined ? 'unknown'
           : impactIdx <= 1 ? 'met'
           : impactIdx === 2 ? 'partial'
           : 'not_met'
   };
 
-  // ── PPPD-supportive features ──
   const betterArr = a.better || [];
   const engagementHelps = betterArr.some(i => i !== BETTER_NEUTRAL_IDX);
   const diurnalIdx = a.diurnal;
   out.supportive = {
     engagementHelps,
-    diurnal: diurnalIdx !== undefined ? QUESTIONS[7].options[diurnalIdx] : '—',
+    diurnal: diurnalIdx !== undefined ? tr(QUESTIONS[7].options[diurnalIdx]) : '—',
     worseningEvening: diurnalIdx === 1
   };
 
-  // ── Differential flags ──
   const diff = a.differential || [];
   out.differentials = {
     bppv: diff.includes(0),
@@ -830,7 +1140,6 @@ function assess() {
     none: diff.length === 1 && diff[0] === DIFFERENTIAL_NONE_IDX
   };
 
-  // ── Composite formal verdict (educational summary only) ──
   const coreMet = out.A.status === 'met' && out.B.status === 'met' && out.D.status === 'met';
   const corePartial = ['met','partial'].includes(out.A.status) && out.B.status !== 'not_met' && out.D.status !== 'not_met';
   out.verdict = coreMet ? 'core_met'
@@ -845,24 +1154,19 @@ function statusGlyph(s) {
 }
 
 function statusWord(s) {
-  return {
-    met: 'удовлетворён',
-    partial: 'частично',
-    not_met: 'не удовлетворён',
-    identified: 'выявлено',
-    no_clear_precipitant: 'без явного триггера',
-    unknown: 'нет данных'
-  }[s] || '—';
+  return I18N[LANG].status[s] || '—';
 }
 
 function generateSummary() {
+  const t = I18N[LANG];
   const now = new Date();
-  const dateStr = now.toLocaleDateString('uk-UA', { year: 'numeric', month: '2-digit', day: '2-digit' });
-  const timeStr = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString(t.dateLocale, { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const timeStr = now.toLocaleTimeString(t.dateLocale, { hour: '2-digit', minute: '2-digit' });
 
   const name = (document.getElementById('patient-name').value || '').trim() || '—';
   const age = (document.getElementById('patient-age').value || '').trim();
-  const sex = document.getElementById('patient-sex').value || '';
+  const sexSel = document.getElementById('patient-sex');
+  const sex = sexSel.selectedIndex > 0 ? sexSel.options[sexSel.selectedIndex].textContent : '';
   const demo = age || sex ? `${age || '—'} ${sex || ''}`.trim() : '—';
 
   const A = assess();
@@ -870,89 +1174,88 @@ function generateSummary() {
   const HR = '─'.repeat(52);
   const HR_THIN = '·'.repeat(52);
 
-  let txt = `ОПРОСНИК PPPD (Bárány Society 2017)\n`;
-  txt += `Имя: ${name}\n`;
-  txt += `Возраст / пол: ${demo}\n`;
-  txt += `Заполнено: ${dateStr}, ${timeStr}\n`;
+  let txt = `${t.report_title}\n`;
+  txt += `${t.report_name}: ${name}\n`;
+  txt += `${t.report_age_sex}: ${demo}\n`;
+  txt += `${t.report_filled}: ${dateStr}, ${timeStr}\n`;
   txt += `${HR}\n\n`;
 
-  // ── Section 1: raw answers ──
-  txt += `ОТВЕТЫ\n${HR_THIN}\n\n`;
+  txt += `${t.report_answers}\n${HR_THIN}\n\n`;
   QUESTIONS.forEach((q, i) => {
-    txt += `${i + 1}. ${q.title}\n`;
+    txt += `${i + 1}. ${tr(q.title)}\n`;
     const ans = answers[q.id];
     if (ans === undefined || (Array.isArray(ans) && ans.length === 0)) {
-      txt += `   — (без ответа)\n\n`;
+      txt += `   — ${t.no_answer}\n\n`;
     } else if (Array.isArray(ans)) {
-      ans.forEach(idx => txt += `   • ${q.options[idx]}\n`);
+      ans.forEach(idx => txt += `   • ${tr(q.options[idx])}\n`);
       txt += '\n';
     } else {
-      txt += `   → ${q.options[ans]}\n\n`;
+      txt += `   → ${tr(q.options[ans])}\n\n`;
     }
   });
 
-  // ── Section 2: criteria mapping ──
-  txt += `${HR}\nФОРМАЛЬНОЕ СОПОСТАВЛЕНИЕ С КРИТЕРИЯМИ Bárány 2017\n`;
-  txt += `(автомат — для уточнения клиницистом, не диагноз)\n${HR_THIN}\n\n`;
+  txt += `${HR}\n${t.report_mapping}\n`;
+  txt += `${t.report_mapping_note}\n${HR_THIN}\n\n`;
 
-  txt += `A. Хроническое течение (≥3 мес, большинство дней)   ${statusGlyph(A.A.status)} ${statusWord(A.A.status)}\n`;
-  txt += `   длительность:  ${A.A.duration}\n`;
-  txt += `   частота:       ${A.A.frequency}\n\n`;
+  txt += `${t.crit_A}   ${statusGlyph(A.A.status)} ${statusWord(A.A.status)}\n`;
+  txt += `   ${t.crit_A_duration}: ${A.A.duration}\n`;
+  txt += `   ${t.crit_A_frequency}: ${A.A.frequency}\n\n`;
 
-  txt += `B. Триггерные факторы (нужно ≥1, типично все 3)      ${statusGlyph(A.B.status)} ${statusWord(A.B.status)}  [${A.B.count}/3]\n`;
-  txt += `   B1 постуральные (стоя/сидя):     ${A.B.postural ? '✓' : '✗'}\n`;
-  txt += `   B2 активное/пассивное движение:  ${A.B.motion ? '✓' : '✗'}\n`;
-  txt += `   B3 визуальные стимулы:           ${A.B.visual ? '✓' : '✗'}\n\n`;
+  txt += `${t.crit_B}      ${statusGlyph(A.B.status)} ${statusWord(A.B.status)}  [${A.B.count}/3]\n`;
+  txt += `   ${t.crit_B1}:     ${A.B.postural ? '✓' : '✗'}\n`;
+  txt += `   ${t.crit_B2}:  ${A.B.motion ? '✓' : '✗'}\n`;
+  txt += `   ${t.crit_B3}:           ${A.B.visual ? '✓' : '✗'}\n\n`;
 
-  txt += `C. Предшествующее событие                              ${statusGlyph(A.C.status)} ${statusWord(A.C.status)}\n`;
-  txt += `   характер начала: ${A.C.label}\n\n`;
+  txt += `${t.crit_C}                              ${statusGlyph(A.C.status)} ${statusWord(A.C.status)}\n`;
+  txt += `   ${t.crit_C_char}: ${A.C.label}\n\n`;
 
-  txt += `D. Значимое функциональное нарушение                   ${statusGlyph(A.D.status)} ${statusWord(A.D.status)}\n`;
-  txt += `   степень: ${A.D.label}\n\n`;
+  txt += `${t.crit_D}                   ${statusGlyph(A.D.status)} ${statusWord(A.D.status)}\n`;
+  txt += `   ${t.crit_D_degree}: ${A.D.label}\n\n`;
 
-  txt += `E. Симптомы не объясняются лучше другим заболеванием — клиническое суждение врача.\n\n`;
+  txt += `${t.crit_E}\n\n`;
 
-  // ── Section 3: supportive features ──
-  txt += `${HR_THIN}\nДополнительно (поддерживают PPPD-паттерн):\n`;
-  txt += `   • облегчение при активности / вовлечённости: ${A.supportive.engagementHelps ? 'да' : 'нет / не указано'}\n`;
-  txt += `   • динамика в течение дня: ${A.supportive.diurnal}\n`;
-  if (A.supportive.worseningEvening) txt += `     (вечернее усиление — типично для PPPD)\n`;
+  txt += `${HR_THIN}\n${t.supportive_header}\n`;
+  txt += `   • ${t.supp_engagement}: ${A.supportive.engagementHelps ? t.supp_yes : t.supp_no}\n`;
+  txt += `   • ${t.supp_diurnal}: ${A.supportive.diurnal}\n`;
+  if (A.supportive.worseningEvening) txt += `     ${t.supp_evening}\n`;
   txt += `\n`;
 
-  // ── Section 4: differentials ──
   const d = A.differentials;
   const flags = [];
-  if (d.bppv)  flags.push('⚠ BPPV — короткие позиционные приступы вращения');
-  if (d.vm)    flags.push('⚠ Вестибулярная мигрень — приступы с цефалгией / фото-фоно-фобией');
-  if (d.panic) flags.push('⚠ Паническое расстройство — дискретные приступы страха с автономикой');
-  if (d.oi)    flags.push('⚠ Ортостатическая непереносимость — пресинкопе на вставании');
-  if (d.mdds)  flags.push('⚠ MdDS — связь начала с длительной поездкой');
+  if (d.bppv)  flags.push(t.diff_bppv);
+  if (d.vm)    flags.push(t.diff_vm);
+  if (d.panic) flags.push(t.diff_panic);
+  if (d.oi)    flags.push(t.diff_oi);
+  if (d.mdds)  flags.push(t.diff_mdds);
 
-  txt += `Дифдиагностические флаги по анамнезу:\n`;
+  txt += `${t.diff_header}\n`;
   if (flags.length === 0) {
-    txt += `   ничего из дифференциального списка пациент не отметил\n\n`;
+    txt += `   ${t.diff_none}\n\n`;
   } else {
     flags.forEach(f => txt += `   ${f}\n`);
-    txt += `\n   ⚐ наличие флага НЕ исключает PPPD (часто коморбидно),\n     но требует отдельного уточнения у клинициста.\n\n`;
+    txt += `\n   ${t.diff_caveat}\n\n`;
   }
 
-  // ── Section 5: verdict ──
-  txt += `${HR}\nИтоговое сопоставление (по A+B+D, без C/E):\n`;
-  if (A.verdict === 'core_met') {
-    txt += `   Критерии A, B, D формально удовлетворены.\n`;
-    txt += `   Необходимо клиническое подтверждение C и E.\n`;
-  } else if (A.verdict === 'core_partial') {
-    txt += `   Критерии частично удовлетворены — паттерн совместим с PPPD,\n   требует уточнения у врача.\n`;
-  } else {
-    txt += `   Формально полное соответствие критериям не достигнуто.\n`;
-    txt += `   Возможны другие причины головокружения — см. дифдиагностические флаги.\n`;
-  }
+  txt += `${HR}\n${t.verdict_header}\n`;
+  if (A.verdict === 'core_met')      txt += `   ${t.verdict_met}\n`;
+  else if (A.verdict === 'core_partial') txt += `   ${t.verdict_partial}\n`;
+  else                               txt += `   ${t.verdict_not_met}\n`;
   txt += `\n${HR}\n`;
-  txt += `Источник: Staab JP et al. J Vestib Res 2017;27(4):191–208.\n`;
-  txt += `Опросник не заменяет клинический осмотр.\n`;
+  txt += `${t.source}\n`;
+  txt += `${t.no_replace}\n`;
 
   return txt;
 }
+
+// ── Events ──────────────────────────────────────────────────────────────
+document.querySelectorAll('.lang-switch button').forEach(b => {
+  b.addEventListener('click', () => {
+    LANG = b.dataset.lang;
+    localStorage.setItem('pppd-lang', LANG);
+    applyStaticI18n();
+    render();
+  });
+});
 
 document.getElementById('generate-btn').addEventListener('click', () => {
   const summary = generateSummary();
@@ -977,12 +1280,14 @@ document.getElementById('copy-btn').addEventListener('click', async () => {
 });
 
 document.getElementById('email-btn').addEventListener('click', () => {
+  const t = I18N[LANG];
   const name = document.getElementById('patient-name').value || '';
-  const subj = encodeURIComponent(`Анкета PPPD${name ? ' — ' + name : ''}`);
+  const subj = encodeURIComponent(`${t.subject_prefix}${name ? ' — ' + name : ''}`);
   const body = encodeURIComponent(document.getElementById('summary-text').value);
   window.location.href = `mailto:?subject=${subj}&body=${body}`;
 });
 
+applyStaticI18n();
 render();
 </script>
 </body>
