@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PPPD — структурированный скрининг (Bárány 2017)</title>
+<meta name="description" content="Опросник для пациентов с жалобами на постоянное неустойчивое головокружение. Структурирован по диагностическим критериям Bárány Society 2017.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f1ea;
+  --bg-alt: #ebe5d5;
+  --bg-warm: #ede5d3;
+  --text: #1a1813;
+  --text-muted: #5c574e;
+  --text-soft: #8a8174;
+  --border: #d4cdbf;
+  --border-dark: #b8b0a0;
+  --accent: #2d4a3e;
+  --accent-light: #4a6e5e;
+  --accent-bg: rgba(45, 74, 62, 0.07);
+  --warn: #8a5a2e;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'IBM Plex Sans', -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(at 12% 8%, rgba(45, 74, 62, 0.04) 0px, transparent 50%),
+    radial-gradient(at 88% 94%, rgba(107, 58, 46, 0.03) 0px, transparent 50%);
+}
+
+.container {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 36px 22px 80px;
+}
+
+header {
+  margin-bottom: 44px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+}
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(28px, 6.5vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  margin-bottom: 22px;
+}
+
+h1 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.intro {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.65;
+  max-width: 560px;
+}
+
+.intro p + p { margin-top: 12px; }
+
+.intro strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.patient-fields {
+  display: grid;
+  grid-template-columns: 1fr 110px 110px;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.field input,
+.field select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 12px;
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.field select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%232d4a3e' d='M0 0l5 6 5-6z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 28px;
+}
+
+.question {
+  padding: 32px 0 30px;
+  border-bottom: 1px solid var(--border);
+}
+
+.question:last-of-type {
+  border-bottom: none;
+  padding-bottom: 20px;
+}
+
+.q-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--accent-light);
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+}
+
+.q-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.32;
+  color: var(--text);
+  margin-bottom: 10px;
+  letter-spacing: -0.005em;
+}
+
+.q-hint {
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-bottom: 22px;
+  font-style: italic;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.option {
+  background: var(--bg);
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  transition: background 0.15s ease;
+  font-size: 15px;
+  line-height: 1.45;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.option:last-child { border-bottom: none; }
+
+.option:hover { background: var(--bg-alt); }
+.option:active { background: var(--bg-warm); }
+
+.option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.checkbox-mark, .radio-mark {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid var(--border-dark);
+  background: var(--bg);
+  margin-top: 1px;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.radio-mark { border-radius: 50%; }
+.checkbox-mark { border-radius: 3px; }
+
+.option.selected {
+  background: var(--accent-bg);
+}
+
+.option.selected:hover { background: rgba(45, 74, 62, 0.11); }
+
+.option.selected .checkbox-mark,
+.option.selected .radio-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.option.selected .checkbox-mark::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 6px;
+  height: 11px;
+  border: solid white;
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(45deg);
+}
+
+.option.selected .radio-mark::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+}
+
+.option-text {
+  flex: 1;
+  user-select: none;
+  padding-top: 1px;
+}
+
+.submit-area {
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.submit-helper {
+  font-size: 13px;
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #f5f1ea;
+  border: 1px solid var(--accent);
+  padding: 15px 32px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover {
+  background: #1f3a30;
+  border-color: #1f3a30;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--border-dark);
+}
+
+.btn-secondary:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+#result {
+  display: none;
+  margin-top: 44px;
+  padding: 30px 24px;
+  background: var(--bg-warm);
+  border: 1px solid var(--border-dark);
+  border-radius: 4px;
+  position: relative;
+}
+
+#result.show {
+  display: block;
+  animation: fadeUp 0.45s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#result h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 24px;
+  margin-bottom: 6px;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+#result h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.result-hint {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  line-height: 1.55;
+}
+
+#summary-text {
+  width: 100%;
+  min-height: 360px;
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text);
+  resize: vertical;
+  margin-bottom: 16px;
+  -webkit-appearance: none;
+}
+
+.result-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#copy-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--accent);
+  font-style: italic;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+#copy-feedback.show { opacity: 1; }
+
+#copy-feedback::before {
+  content: '✓';
+  font-style: normal;
+  font-weight: 600;
+}
+
+footer {
+  margin-top: 60px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-soft);
+  text-align: center;
+  line-height: 1.6;
+  font-style: italic;
+}
+
+footer a {
+  color: var(--accent-light);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--border-dark);
+}
+
+footer a:hover { color: var(--accent); }
+
+.disclaimer {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: rgba(138, 90, 46, 0.06);
+  border-left: 2px solid var(--warn);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: normal;
+  text-align: left;
+  line-height: 1.55;
+}
+
+@media (max-width: 480px) {
+  .container { padding: 28px 18px 60px; }
+  header { margin-bottom: 36px; padding-bottom: 26px; }
+  .q-title { font-size: 18px; }
+  .option { padding: 13px 14px; font-size: 14.5px; }
+  .btn { width: 100%; padding: 15px 24px; }
+  #result { padding: 24px 18px; }
+  .result-actions { flex-direction: column; align-items: stretch; }
+  .result-actions .btn { width: 100%; }
+  #copy-feedback { justify-content: center; padding: 8px 0; }
+  .patient-fields { grid-template-columns: 1fr 1fr; }
+  .patient-fields .field:first-child { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">PPPD · скрининг</div>
+    <h1>Уточнение характера <em>головокружения</em></h1>
+    <div class="intro">
+      <p>Опросник для людей с жалобами на постоянное ощущение <strong>неустойчивости, шатания, «пьяной» походки</strong> или зрительно-провоцируемого головокружения. Структурирован по диагностическим критериям <strong>Bárány Society (2017)</strong> для синдрома персистирующего постурально-перцептивного головокружения (PPPD).</p>
+      <p>На вопросы без уверенного ответа можно ничего не выбирать. Заполнение — около 5–7 минут. В конце вы получите готовый текст ответов и формальное сопоставление с критериями — это рабочий документ для вашего врача, не диагноз.</p>
+    </div>
+
+    <div class="patient-fields">
+      <div class="field">
+        <label for="patient-name">Имя или инициалы</label>
+        <input type="text" id="patient-name" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="patient-age">Возраст</label>
+        <input type="number" id="patient-age" min="0" max="120" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="patient-sex">Пол</label>
+        <select id="patient-sex">
+          <option value="">—</option>
+          <option value="ж">Ж</option>
+          <option value="м">М</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="form"></main>
+
+  <div class="submit-area">
+    <button class="btn" id="generate-btn">Готово — сгенерировать ответы</button>
+    <div class="submit-helper">Можно отправлять без ответов на отдельные вопросы</div>
+  </div>
+
+  <section id="result">
+    <h2>Готово, <em>спасибо</em></h2>
+    <p class="result-hint">Нажмите «Скопировать» и пришлите этот текст вашему врачу.</p>
+    <textarea id="summary-text" readonly></textarea>
+    <div class="result-actions">
+      <button class="btn" id="copy-btn">Скопировать</button>
+      <button class="btn btn-secondary" id="email-btn">Открыть в почте</button>
+      <span id="copy-feedback">Скопировано в буфер</span>
+    </div>
+  </section>
+
+  <footer>
+    Опросник составлен на основе:<br>
+    Staab JP et al. <em>Diagnostic criteria for persistent postural-perceptual dizziness.</em> J Vestib Res 2017;27(4):191–208.<br>
+    Popkirov S, Staab JP, Stone J. <em>PPPD: a common, characteristic and treatable cause of chronic dizziness.</em> Pract Neurol 2018;18(1):5–13.<br>
+    Trinidade A, Goebel JA. <em>PPPD — a systematic review.</em> Otol Neurotol 2018;39(10):1291–1303.
+
+    <div class="disclaimer">
+      Инструмент не предназначен для самодиагностики. Соответствие критериям A–E на основании опросника — повод обсудить диагноз с неврологом/отоневрологом, а не основание для самостоятельного начала лечения. Дифдиагностика (BPPV, вестибулярная мигрень, ортостатическая непереносимость, MdDS, паническое расстройство и др.) требует клинического осмотра.
+    </div>
+  </footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 'duration',
+    title: 'Сколько времени уже беспокоит ощущение неустойчивости, шатания или зрительной нагрузки в голове?',
+    type: 'radio',
+    options: [
+      'Менее 1 месяца',
+      'От 1 до 3 месяцев',
+      'От 3 до 6 месяцев',
+      'От 6 месяцев до года',
+      'Более года'
+    ]
+  },
+  {
+    id: 'frequency',
+    title: 'Как часто в среднем бывают эти ощущения за последние 3 месяца?',
+    type: 'radio',
+    options: [
+      'Почти каждый день',
+      'Большинство дней (более половины)',
+      'Несколько дней в неделю',
+      'Несколько дней в месяц',
+      'Редко, эпизодически'
+    ]
+  },
+  {
+    id: 'character',
+    title: 'Как точнее всего описать само ощущение?',
+    hint: 'Можно отметить несколько вариантов',
+    type: 'checkbox',
+    options: [
+      'Шатает, иду «как пьяный/пьяная», походка неустойчивая',
+      'Будто пол не твёрдый, под ногами всё качается',
+      'Голова кружится, предметы вокруг вращаются',
+      'Туман в голове, тяжесть, «не моя голова»',
+      'Чувство падения, проваливания или раскачивания',
+      'Сложно описать словами'
+    ]
+  },
+  {
+    id: 'postural',
+    title: 'Когда поза или положение тела ухудшают симптомы?',
+    hint: 'Можно несколько',
+    type: 'checkbox',
+    options: [
+      'Когда долго стою (в очереди, при готовке)',
+      'Когда долго сижу прямо',
+      'Хуже именно стоя, чем сидя',
+      'Хуже именно сидя, чем лёжа',
+      'В положении лёжа симптомы заметно слабее или исчезают',
+      'Поза не влияет'
+    ]
+  },
+  {
+    id: 'motion',
+    title: 'Когда движение тела или окружающих объектов ухудшает симптомы?',
+    hint: 'Можно несколько',
+    type: 'checkbox',
+    options: [
+      'При ходьбе',
+      'При резких поворотах головы',
+      'При наклонах',
+      'Когда еду пассажиром в машине / автобусе',
+      'На эскалаторе, в лифте',
+      'Движение не влияет'
+    ]
+  },
+  {
+    id: 'visual',
+    title: 'В каких визуально нагруженных ситуациях становится хуже?',
+    hint: 'Ключевой пункт. Отмечайте всё, что замечали хотя бы изредка',
+    type: 'checkbox',
+    options: [
+      'В супермаркете, торговом центре, среди стеллажей',
+      'При длительном скроллинге телефона, ленты соцсетей',
+      'В толпе, на вокзале, в аэропорту',
+      'В длинных коридорах, при повторяющихся узорах (плитка, обои)',
+      'В кинотеатре, при большом экране',
+      'Когда мимо быстро проносятся машины или движущиеся объекты',
+      'Визуальная нагрузка не влияет'
+    ]
+  },
+  {
+    id: 'better',
+    title: 'В каких ситуациях становится легче или симптомы пропадают?',
+    hint: 'Можно несколько',
+    type: 'checkbox',
+    options: [
+      'За рулём, когда сам(а) веду машину',
+      'При активной работе, когда сосредоточен(а) на задаче',
+      'Во время живого разговора с человеком',
+      'При физической нагрузке, спорте, прогулке',
+      'При игре с детьми, эмоциональной вовлечённости',
+      'Состояние не зависит от того, чем занят(а)'
+    ]
+  },
+  {
+    id: 'diurnal',
+    title: 'Как симптомы меняются в течение дня?',
+    type: 'radio',
+    options: [
+      'Хуже всего утром, к вечеру легче',
+      'Утром легко, к вечеру усиливается',
+      'Симптомы относительно стабильны весь день',
+      'Зависит больше от занятия, чем от времени суток'
+    ]
+  },
+  {
+    id: 'onset',
+    title: 'Как всё началось?',
+    hint: 'Один наиболее подходящий вариант',
+    type: 'radio',
+    options: [
+      'Внезапно — с острым приступом вращения, тошноты или падения',
+      'На фоне приступов головной боли (мигрени) со светобоязнью / тошнотой',
+      'После длительной поездки (круиз, авиаперелёт, длинная дорога)',
+      'После сильного эмоционального стресса или утраты',
+      'После панической атаки или продолжительной тревоги',
+      'После заболевания, операции, травмы или падения',
+      'Постепенно, без явного события — «накатило само»'
+    ]
+  },
+  {
+    id: 'differential',
+    title: 'Бывают ли у вас отдельные эпизоды такого характера?',
+    hint: 'Это вопрос на исключение других причин. Можно несколько',
+    type: 'checkbox',
+    options: [
+      'Короткие приступы (секунды – меньше минуты) сильного вращения при переворачивании в кровати или вставании из лежачего положения',
+      'Приступы вращения от минут до нескольких часов, сопровождающиеся головной болью, светобоязнью или зрительными аурами',
+      'Эпизоды внезапного страха с сердцебиением, нехваткой воздуха, ощущением «всё не реально» — длительностью 5–30 минут',
+      'Дурнота / потемнение в глазах / ощущение надвигающегося обморока именно в момент быстрого вставания',
+      'Симптомы появились или резко усилились после долгой поездки на корабле, самолёте или машине, и сохраняются после неё',
+      'Ничего из перечисленного'
+    ]
+  },
+  {
+    id: 'impact',
+    title: 'Насколько ощущение влияет на повседневную жизнь?',
+    type: 'radio',
+    options: [
+      'Сильно ограничивает, приходится менять привычки и избегать ситуаций',
+      'Заметно ощущаю, но в целом справляюсь',
+      'Слабо мешает, фоном',
+      'Не мешает совсем'
+    ]
+  },
+  {
+    id: 'avoidance',
+    title: 'Изменилось ли поведение из-за этого ощущения?',
+    hint: 'Можно несколько',
+    type: 'checkbox',
+    options: [
+      'Держусь за стены или мебель при ходьбе по дому',
+      'Стараюсь не оставаться один(а) далеко от дома',
+      'Избегаю торговых центров, толпы, длинных переходов',
+      'Чаще сижу, а не стою в общественных местах',
+      'Стал(а) водить машину аккуратнее или реже',
+      'Ничего такого не появилось'
+    ]
+  }
+];
+
+const answers = {};
+
+function render() {
+  const form = document.getElementById('form');
+  QUESTIONS.forEach((q, i) => {
+    const section = document.createElement('section');
+    section.className = 'question';
+    section.dataset.qid = q.id;
+
+    const inputType = q.type === 'checkbox' ? 'checkbox' : 'radio';
+    const markClass = q.type === 'checkbox' ? 'checkbox-mark' : 'radio-mark';
+
+    section.innerHTML = `
+      <div class="q-num">Вопрос ${i + 1} из ${QUESTIONS.length}</div>
+      <div class="q-title">${q.title}</div>
+      ${q.hint ? `<div class="q-hint">${q.hint}</div>` : ''}
+      <div class="options"></div>
+    `;
+
+    const optsEl = section.querySelector('.options');
+    q.options.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.innerHTML = `
+        <input type="${inputType}" name="${q.id}" value="${j}">
+        <span class="${markClass}"></span>
+        <span class="option-text">${opt}</span>
+      `;
+      const input = label.querySelector('input');
+      input.addEventListener('change', () => handleChange(q, input, label));
+      optsEl.appendChild(label);
+    });
+
+    form.appendChild(section);
+  });
+}
+
+function handleChange(q, input, label) {
+  if (q.type === 'radio') {
+    document.querySelectorAll(`input[name="${q.id}"]`).forEach(inp => {
+      inp.closest('label').classList.toggle('selected', inp.checked);
+    });
+    answers[q.id] = parseInt(input.value, 10);
+  } else {
+    label.classList.toggle('selected', input.checked);
+    answers[q.id] = Array.from(
+      document.querySelectorAll(`input[name="${q.id}"]:checked`)
+    ).map(i => parseInt(i.value, 10));
+  }
+}
+
+// ── Mapping logic: questionnaire answers → Bárány A–E + differentials ──
+// Indices reference the options[] arrays above. Keep in sync if questions change.
+
+const POSTURAL_NEUTRAL_IDX = 5;   // "Поза не влияет"
+const MOTION_NEUTRAL_IDX = 5;     // "Движение не влияет"
+const VISUAL_NEUTRAL_IDX = 6;     // "Визуальная нагрузка не влияет"
+const BETTER_NEUTRAL_IDX = 5;     // "Состояние не зависит от занятия"
+const DIFFERENTIAL_NONE_IDX = 5;  // "Ничего из перечисленного"
+
+const ONSET_LABELS = [
+  'острый вестибулярный приступ',
+  'вестибулярная мигрень',
+  'длительная поездка (возможный MdDS-триггер)',
+  'эмоциональный стресс',
+  'паническая атака / тревога',
+  'соматическое заболевание, операция или травма',
+  'постепенное начало без явного триггера'
+];
+
+function assess() {
+  const a = answers;
+  const out = {};
+
+  // ── Criterion A: chronic course (≥3 months, most days) ──
+  const durIdx = a.duration;
+  const freqIdx = a.frequency;
+  const durMet = durIdx !== undefined && durIdx >= 2;       // ≥ 3 months
+  const durPartial = durIdx === 1;                          // 1–3 months
+  const freqMet = freqIdx !== undefined && freqIdx <= 1;    // most days
+  const freqPartial = freqIdx === 2;                        // several days/week
+  out.A = {
+    duration: durIdx !== undefined ? QUESTIONS[0].options[durIdx] : '—',
+    frequency: freqIdx !== undefined ? QUESTIONS[1].options[freqIdx] : '—',
+    status: (durMet && freqMet) ? 'met'
+          : (durMet || durPartial) && (freqMet || freqPartial) ? 'partial'
+          : 'not_met'
+  };
+
+  // ── Criterion B: three groups of exacerbators ──
+  const posturalArr = a.postural || [];
+  const motionArr = a.motion || [];
+  const visualArr = a.visual || [];
+  const B1 = posturalArr.length > 0 && !(posturalArr.length === 1 && posturalArr[0] === POSTURAL_NEUTRAL_IDX);
+  const B2 = motionArr.length > 0 && !(motionArr.length === 1 && motionArr[0] === MOTION_NEUTRAL_IDX);
+  const B3 = visualArr.length > 0 && !(visualArr.length === 1 && visualArr[0] === VISUAL_NEUTRAL_IDX);
+  const Bcount = [B1, B2, B3].filter(Boolean).length;
+  out.B = {
+    postural: B1,
+    motion: B2,
+    visual: B3,
+    count: Bcount,
+    status: Bcount === 3 ? 'met'
+          : Bcount >= 1 ? 'partial'
+          : 'not_met'
+  };
+
+  // ── Criterion C: precipitating event ──
+  const onsetIdx = a.onset;
+  out.C = {
+    label: onsetIdx !== undefined ? ONSET_LABELS[onsetIdx] : '—',
+    status: onsetIdx === undefined ? 'unknown'
+          : onsetIdx <= 5 ? 'identified'
+          : 'no_clear_precipitant'
+  };
+
+  // ── Criterion D: functional impact ──
+  const impactIdx = a.impact;
+  out.D = {
+    label: impactIdx !== undefined ? QUESTIONS[10].options[impactIdx] : '—',
+    status: impactIdx === undefined ? 'unknown'
+          : impactIdx <= 1 ? 'met'
+          : impactIdx === 2 ? 'partial'
+          : 'not_met'
+  };
+
+  // ── PPPD-supportive features ──
+  const betterArr = a.better || [];
+  const engagementHelps = betterArr.some(i => i !== BETTER_NEUTRAL_IDX);
+  const diurnalIdx = a.diurnal;
+  out.supportive = {
+    engagementHelps,
+    diurnal: diurnalIdx !== undefined ? QUESTIONS[7].options[diurnalIdx] : '—',
+    worseningEvening: diurnalIdx === 1
+  };
+
+  // ── Differential flags ──
+  const diff = a.differential || [];
+  out.differentials = {
+    bppv: diff.includes(0),
+    vm: diff.includes(1),
+    panic: diff.includes(2),
+    oi: diff.includes(3),
+    mdds: diff.includes(4) || onsetIdx === 2,
+    none: diff.length === 1 && diff[0] === DIFFERENTIAL_NONE_IDX
+  };
+
+  // ── Composite formal verdict (educational summary only) ──
+  const coreMet = out.A.status === 'met' && out.B.status === 'met' && out.D.status === 'met';
+  const corePartial = ['met','partial'].includes(out.A.status) && out.B.status !== 'not_met' && out.D.status !== 'not_met';
+  out.verdict = coreMet ? 'core_met'
+              : corePartial ? 'core_partial'
+              : 'core_not_met';
+
+  return out;
+}
+
+function statusGlyph(s) {
+  return { met: '✓', partial: '◐', not_met: '✗', identified: '✓', no_clear_precipitant: '◐', unknown: '—' }[s] || '—';
+}
+
+function statusWord(s) {
+  return {
+    met: 'удовлетворён',
+    partial: 'частично',
+    not_met: 'не удовлетворён',
+    identified: 'выявлено',
+    no_clear_precipitant: 'без явного триггера',
+    unknown: 'нет данных'
+  }[s] || '—';
+}
+
+function generateSummary() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('uk-UA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const timeStr = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+
+  const name = (document.getElementById('patient-name').value || '').trim() || '—';
+  const age = (document.getElementById('patient-age').value || '').trim();
+  const sex = document.getElementById('patient-sex').value || '';
+  const demo = age || sex ? `${age || '—'} ${sex || ''}`.trim() : '—';
+
+  const A = assess();
+
+  const HR = '─'.repeat(52);
+  const HR_THIN = '·'.repeat(52);
+
+  let txt = `ОПРОСНИК PPPD (Bárány Society 2017)\n`;
+  txt += `Имя: ${name}\n`;
+  txt += `Возраст / пол: ${demo}\n`;
+  txt += `Заполнено: ${dateStr}, ${timeStr}\n`;
+  txt += `${HR}\n\n`;
+
+  // ── Section 1: raw answers ──
+  txt += `ОТВЕТЫ\n${HR_THIN}\n\n`;
+  QUESTIONS.forEach((q, i) => {
+    txt += `${i + 1}. ${q.title}\n`;
+    const ans = answers[q.id];
+    if (ans === undefined || (Array.isArray(ans) && ans.length === 0)) {
+      txt += `   — (без ответа)\n\n`;
+    } else if (Array.isArray(ans)) {
+      ans.forEach(idx => txt += `   • ${q.options[idx]}\n`);
+      txt += '\n';
+    } else {
+      txt += `   → ${q.options[ans]}\n\n`;
+    }
+  });
+
+  // ── Section 2: criteria mapping ──
+  txt += `${HR}\nФОРМАЛЬНОЕ СОПОСТАВЛЕНИЕ С КРИТЕРИЯМИ Bárány 2017\n`;
+  txt += `(автомат — для уточнения клиницистом, не диагноз)\n${HR_THIN}\n\n`;
+
+  txt += `A. Хроническое течение (≥3 мес, большинство дней)   ${statusGlyph(A.A.status)} ${statusWord(A.A.status)}\n`;
+  txt += `   длительность:  ${A.A.duration}\n`;
+  txt += `   частота:       ${A.A.frequency}\n\n`;
+
+  txt += `B. Триггерные факторы (нужно ≥1, типично все 3)      ${statusGlyph(A.B.status)} ${statusWord(A.B.status)}  [${A.B.count}/3]\n`;
+  txt += `   B1 постуральные (стоя/сидя):     ${A.B.postural ? '✓' : '✗'}\n`;
+  txt += `   B2 активное/пассивное движение:  ${A.B.motion ? '✓' : '✗'}\n`;
+  txt += `   B3 визуальные стимулы:           ${A.B.visual ? '✓' : '✗'}\n\n`;
+
+  txt += `C. Предшествующее событие                              ${statusGlyph(A.C.status)} ${statusWord(A.C.status)}\n`;
+  txt += `   характер начала: ${A.C.label}\n\n`;
+
+  txt += `D. Значимое функциональное нарушение                   ${statusGlyph(A.D.status)} ${statusWord(A.D.status)}\n`;
+  txt += `   степень: ${A.D.label}\n\n`;
+
+  txt += `E. Симптомы не объясняются лучше другим заболеванием — клиническое суждение врача.\n\n`;
+
+  // ── Section 3: supportive features ──
+  txt += `${HR_THIN}\nДополнительно (поддерживают PPPD-паттерн):\n`;
+  txt += `   • облегчение при активности / вовлечённости: ${A.supportive.engagementHelps ? 'да' : 'нет / не указано'}\n`;
+  txt += `   • динамика в течение дня: ${A.supportive.diurnal}\n`;
+  if (A.supportive.worseningEvening) txt += `     (вечернее усиление — типично для PPPD)\n`;
+  txt += `\n`;
+
+  // ── Section 4: differentials ──
+  const d = A.differentials;
+  const flags = [];
+  if (d.bppv)  flags.push('⚠ BPPV — короткие позиционные приступы вращения');
+  if (d.vm)    flags.push('⚠ Вестибулярная мигрень — приступы с цефалгией / фото-фоно-фобией');
+  if (d.panic) flags.push('⚠ Паническое расстройство — дискретные приступы страха с автономикой');
+  if (d.oi)    flags.push('⚠ Ортостатическая непереносимость — пресинкопе на вставании');
+  if (d.mdds)  flags.push('⚠ MdDS — связь начала с длительной поездкой');
+
+  txt += `Дифдиагностические флаги по анамнезу:\n`;
+  if (flags.length === 0) {
+    txt += `   ничего из дифференциального списка пациент не отметил\n\n`;
+  } else {
+    flags.forEach(f => txt += `   ${f}\n`);
+    txt += `\n   ⚐ наличие флага НЕ исключает PPPD (часто коморбидно),\n     но требует отдельного уточнения у клинициста.\n\n`;
+  }
+
+  // ── Section 5: verdict ──
+  txt += `${HR}\nИтоговое сопоставление (по A+B+D, без C/E):\n`;
+  if (A.verdict === 'core_met') {
+    txt += `   Критерии A, B, D формально удовлетворены.\n`;
+    txt += `   Необходимо клиническое подтверждение C и E.\n`;
+  } else if (A.verdict === 'core_partial') {
+    txt += `   Критерии частично удовлетворены — паттерн совместим с PPPD,\n   требует уточнения у врача.\n`;
+  } else {
+    txt += `   Формально полное соответствие критериям не достигнуто.\n`;
+    txt += `   Возможны другие причины головокружения — см. дифдиагностические флаги.\n`;
+  }
+  txt += `\n${HR}\n`;
+  txt += `Источник: Staab JP et al. J Vestib Res 2017;27(4):191–208.\n`;
+  txt += `Опросник не заменяет клинический осмотр.\n`;
+
+  return txt;
+}
+
+document.getElementById('generate-btn').addEventListener('click', () => {
+  const summary = generateSummary();
+  document.getElementById('summary-text').value = summary;
+  const result = document.getElementById('result');
+  result.classList.add('show');
+  setTimeout(() => result.scrollIntoView({behavior: 'smooth', block: 'start'}), 50);
+});
+
+document.getElementById('copy-btn').addEventListener('click', async () => {
+  const ta = document.getElementById('summary-text');
+  try {
+    await navigator.clipboard.writeText(ta.value);
+  } catch {
+    ta.select();
+    ta.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+  }
+  const fb = document.getElementById('copy-feedback');
+  fb.classList.add('show');
+  setTimeout(() => fb.classList.remove('show'), 2400);
+});
+
+document.getElementById('email-btn').addEventListener('click', () => {
+  const name = document.getElementById('patient-name').value || '';
+  const subj = encodeURIComponent(`Анкета PPPD${name ? ' — ' + name : ''}`);
+  const body = encodeURIComponent(document.getElementById('summary-text').value);
+  window.location.href = `mailto:?subject=${subj}&body=${body}`;
+});
+
+render();
+</script>
+</body>
+</html>
